@@ -8,13 +8,13 @@
   - 高可用（failover）、高可靠（事务）、Flume没有集群
 - Flume 基于流式架构，灵活简单
   - 流式架构：可以根据需要，动态组成拓扑结构（配置文件）
-- ![1546432537728.png](file:///E:/Yes/Hadoop/file:///E:/Yes/Hadoop/images/1546432537728.png)
+- ![1546432537728](images/1546432537728.png)
   - Flume最主要的作用：实时读取服务器本地磁盘的数据，将数据写入到HDFS!
   - 爬虫数据需要进行数据清洗（过滤脏数据），多少脏数据算正常的呢？阿里的指标：万分之一
 
 ### 1.2、Flume组成架构*
 
-- ![1546432645699](file:///E:/Yes/Hadoop/images/1546432645699.png)
+- ![1546432645699](images/1546432645699.png)
 
 - ==Event==：==数据传输的基本单位==（将数据封装到Event中），由Header和Byte Payload组成
   - Header：一系列可选的string属性（键值对Map）
@@ -47,7 +47,7 @@
 
         - 官方说明：
 
-    ![1546481128527](file:///E:/Yes/Hadoop/images/1546481128527.png)
+    ![1546481128527](images/1546481128527.png)
 
     >In order to flow the data across multiple agents or hops, the sink of the previous agent and source of the current hop need to be avro type with the sink pointing to the hostname (or IP address) and port of the source.
 
@@ -73,7 +73,7 @@
 
 ### 1.3、Flume事务流程*
 
-![1546433704582](file:///E:/Yes/Hadoop/images/1546433704582.png)
+![1546433704582](images/1546433704582.png)
 
 - Channel使用==被动存储机制==，依靠Source完成数据写入（推送）、依靠Sink完成数据读取（拉取）
 - Channel是Event队列，先进先出：Source -> EventN,...,Event2,Event1 -> Sink
@@ -95,7 +95,7 @@
 
 ### 1.4、Flume Agent内部原理*
 
-![1546434676575](file:///E:/Yes/Hadoop/images/1546434676575.png)
+![1546434676575](images/1546434676575.png)
 
 - Interceptor[拦截器]
   - 当我们需要对数据进行过滤时，我们除了在Source、 Channel和Sink进行代码修改之外，Flume为我们提供了拦截器，拦截器也是chain形式的。
@@ -289,7 +289,7 @@
 
 - 案例需求：
 
-  - ![1546430677891](file:///E:/Yes/Hadoop/images/1546430677891.png)
+  - ![1546430677891](images/1546430677891.png)
 
 - 操作步骤
 
@@ -389,7 +389,7 @@
 
 - 案例需求：
 
-  - ![](file:///E:/Yes/Hadoop/images/1546430751484.png)
+  - ![](images/1546430751484.png)
 
 - 操作步骤：
 
@@ -463,7 +463,7 @@
 
 - 案例需求：
 
-![1546430795184](file:///E:/Yes/Hadoop/images/1546430795184.png)
+![1546430795184](images/1546430795184.png)
 
 - 操作步骤：
 
@@ -525,11 +525,11 @@
 
 - 拓扑结构：
 
-  - ![	1546430856417](file:///E:/Yes/Hadoop/images/1546430856417.png)
+  - ![	1546430856417](images/1546430856417.png)
 
 - 案例需求：
 
-  - ![1546430904656](file:///E:/Yes/Hadoop/images/1546430904656.png)
+  - ![1546430904656](images/1546430904656.png)
 
 - 操作步骤：
 
@@ -663,11 +663,11 @@
 
   - 配置Sink Processors类型来决定是高可用还是负载均衡
   - 拓扑结构：
-    - ![1546430986341](file:///E:/Yes/Hadoop/images/1546430986341.png)
+    - ![1546430986341](images/1546430986341.png)
 
 - 案例需求：
 
-  - ![1546431027319](file:///E:/Yes/Hadoop/images/1546431027319.png)
+  - ![1546431027319](images/1546431027319.png)
 
 - 操作步骤：
 
@@ -784,12 +784,12 @@
 
   - 日志项目的原型：最后聚集的Flume传给Kafka（Kafka起到消峰的作用！）
   - 拓扑结构：
-    - ![1546431087601](./file:///E:/Yes/Hadoop/images/1546431087601.png)
+    - ![1546431087601](./images/1546431087601.png)
     - 企业中每天2个T的数据，则聚集的主机Channel内存需要10g
 
 - 案例需求：
 
-  - ![1546431166590](file:///E:/Yes/Hadoop/images/1546431166590.png)
+  - ![1546431166590](images/1546431166590.png)
 
 - ==Source只能监控本机==，而Sink可以传输给其他主机
 
@@ -1030,7 +1030,6 @@
   ```
 
 ### 5.2、MySQL Source
-
 
 
 
