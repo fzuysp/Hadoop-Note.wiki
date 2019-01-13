@@ -3042,7 +3042,7 @@ public class C extends A implements MyTrait {
 
 - **将trait的所有方法都声明为抽象的，放入到接口中**，即使是默认实现方法也声明为抽象的，因为是接口
 
-- **将trait的默认实现方法放入到抽象类中**
+- **将trait的默认实现方法，放入到抽象类中**
 
   - 扩展：【MyIdea】属性在底层没有声明，都是声明为对应的抽象方法xxx()和xxx_$eq()
     - 不论是抽象属性还是普通属性，都在接口中声明为抽象方法：abstract xxx()、abstract xxx_$eq()
@@ -3144,6 +3144,7 @@ public class C extends A implements MyTrait {
   ```
 
 - 在Scala中创建对象共有几种方式
+
   - new、apply、匿名子类、动态混入
 - 一句话解释什么时候override可以省略：实现可以省略，重写不可省略
 
@@ -3399,35 +3400,264 @@ trait File extends Operate {
   class UnhappyException3 extends CCC with LoggedException // error，因为CCC不是Exception的子类
   ```
 
-  
+#### 8.2.10、自身类型
 
-- 
-- java的内部类只和类型相关	InnerClass
-- scala的内部类和外部类对象是关联的 outer1.InnerClass
-  - 创建内部类  new outer1.InnerClass
-- 外部类名.this 可以理解为外部类的一个实例，java可以理解为外部类.class
-- 最多就是在单例模式使用下嵌套类，能看懂语法就行
+- 自身类型(self-type)：主要是为了解决特质的循环依赖问题，同时可以确保特质在不扩展某个类的情况下，依然可以做到限制混入该特质的类的类型。
+
+  ```scala
+  // Logger就是自身类型特质
+  trait Logger{
+    // 明确告诉编译器，我就是Exception，如果没有这句话，下面的getMessage不能调用
+    this: Exception =>
+    def log(): Unit ={
+      // 既然我就是Exception, 那么就可以调用其中的方法
+      println(getMessage)
+    }
+  }
+  /*
+  	下面会报错 llegal inheritance, self-type Console does not conform to Exception
+  	分析原因
+  		1. Logger 已经是Exception了
+  		2. 但是这里Console并没有说明是Excepton的子类，因此出现了
+  			self-type Console does not conform to Exception，即自身类型的约束。
+  	class Console extends  Logger { }
+  
+  	如果我们需要混入Logger这种自身类型的特质，需要让该类也继承Excetion
+  	这样Console 才能混入Logger，保证都是Excetpion类型
+  */
+  // 此处必须继承Exception类，否则无法混入logger特质
+  class Console extends Exception with Logger {}
+  ```
+
+### 8.3、嵌套类
+
+- 在Scala中，你几乎可以在任何语法结构中内嵌任何语法结构。如在类中可以再定义一个类，这样的类是嵌套类，其他语法结构也是一样。嵌套类类似于Java中的内部类。
+
+  - Java中，类共有五大成员：属性、方法、构造器、代码块、内部类
+  - 内部类最大的特点就是可以==直接访问私有属性==，并且可以体现类与类之间的包含关系 
+  - Scala就把内部类换成嵌套类就可以了
+
+- 嵌套类最多就是在单例模式使用下解决懒汉式的线程安全问题，再使用就是较高级的部分，能看懂语法就行
+
+- Java内部类回顾
+
+  ```java
+  public class JavaInnerClassDemo {
+      public static void main(String[] args) {
+          // 创建一个外部类对象
+          OuterClass outer1 = new OuterClass();
+          // 创建一个外部类对象
+          OuterClass outer2 = new OuterClass();
+  
+          // 创建Java成员内部类
+          // 说明在Java中，将成员内部类当做一个属性，因此使用下面的方式来创建outer1.new InnerClass().
+          OuterClass.InnerClass inner1 = outer1.new InnerClass(); // inner1的类型是【InnerClass】
+          OuterClass.InnerClass inner2 = outer2.new InnerClass();
+  
+          // 下面的方法调用说明在java中，内部类只和类型相关，也就是说,只要是
+          // OuterClass.InnerClass类型的对象就可以传给形参InnerClass ic
+          inner1.test(inner2);
+          inner1.test(inner1);
+          inner2.test(inner1);
+          inner2.test(inner2);
+  
+          // 创建Java静态内部类
+          // 因为在java中静态内部类是和类相关的，使用new OuterClass.StaticInnerClass()
+          OuterClass.StaticInnerClass staticInner = new OuterClass.StaticInnerClass();
+          System.out.println(staticInner);
+      }
+  }
+  
+  class OuterClass { // 外部类
+      class InnerClass { // 成员内部类
+          // 定义了一个方法,在成员内部类中定义 接收一个InnerClass实例，并输出
+          public void test(InnerClass ic) {
+              System.out.println(ic);
+          }
+      }
+  
+      static class StaticInnerClass {} // 静态内部类
+  }
+  ```
+
+- Scala嵌套类：
+
+  ```scala
+  object ScalaInnerClassDemo {
+    def main(args: Array[String]): Unit = {
+      // 创建两个ScalaOuterClass实例
+      val outer1 : ScalaOuterClass = new ScalaOuterClass();
+      val outer2 : ScalaOuterClass = new ScalaOuterClass();
+  
+      // 创建内部类对象
+      // Scala创建内部类的方式和Java不一样，将new关键字放置在前，使用【对象.内部类】的方式创建
+      // 注意，从这种创建方式我们可以看出：【Scala的内部类对象和外部类对象是关联的】
+      // 因为这个原因：scala有一个新的知识点->类型投影
+      val inner1 = new outer1.ScalaInnerClass() // inner1的类型是outer1.ScalaInnerClass 
+      val inner2 = new outer2.ScalaInnerClass() // inner2的类型是outer2.ScalaInnerClass
+      println(inner1)
+      println(inner2)
+  
+      // 创建静态内部类对象, 这个和java一样
+      val staticInner = new ScalaOuterClass.ScalaStaticInnerClass()
+      println(staticInner)
+    }
+  }
+  
+  class ScalaOuterClass { // 伴生类 => 外部类
+  	class ScalaInnerClass {} // 内部类
+  }
+  object ScalaOuterClass { // 伴生对象
+  	class ScalaStaticInnerClass {} // 静态内部类
+  }
+  ```
+
+  - ==Java中的内部类从属于外部类==，外部类将成员内部类当做一个属性
+    - OuterClass.InnerClass inner1 = outer1.new InnerClass();
+    - inner1的类型是InnerClass
+  - ==Scala中内部类从属于外部类的对象==，所以外部类的对象不一样，创建出来的内部类也不一样
+    - val inner1 = new outer1.ScalaInnerClass()
+    - inner1的类型是outer1.ScalaInnerClass
+
+#### 8.3.1、嵌套类的使用
+
+- 需求：在内部类访问外部类的私有属性或者私有方法
+- 方式一：通过外部类对象访问
+  - 访问方式：==外部类名.this==.属性名/方法
+  - 外部类名.this 可以理解为外部类的一个实例，Java可以理解为外部类.class
+- 方式二：通过外部类别名访问（推荐，简化代码）
+  - 访问方式：==外部类名别名==.属性名/方法
+  - 外部类名别名等价于外部类名.this
+
+```scala
+object ScalaInnerClassDemo extends App {
+    val outer1 = new ScalaOuterClass()
+    val inner1 = new outer1.ScalaInnerClass()
+    inner1.info()
+}
+class ScalaOuterClass {
+  var name: String = "scott"
+  private var sal: Double = 1.2
+  private  def cry(): Unit = {
+    println("cry ....")
+  }
+  class ScalaInnerClass { 
+    def info() = {
+      // 访问方式：外部类名.this.属性名
+      // 理解:外部类名.this 就是一个外部类实例，java可以这样理解ScalaOuterClass.class
+      println("name = " + ScalaOuterClass.this.name
+        + " age =" + ScalaOuterClass.this.sal)
+      ScalaOuterClass.this.cry()
+    }
+  }
+}
+class ScalaOuterClass {
+  // 这里的myOuter就是ScalaOuterClass一个别名，等价于ScalaOuterClass.this
+  // 注意：如果使用别名，需要将该外部类的属性和方法，放在别名后声明，否则编译报错
+  myOuter =>
+  class ScalaInnerClass { 
+    def info() = { 
+      // 访问方式：myOuter.属性名
+      println("name = " + myOuter.name
+        + " age =" + myOuter.sal)
+      myOuter.cry()
+    }
+  }
+  var name: String = "scott"
+  private var sal: Double = 1.2
+  private  def cry(): Unit = {
+    println("cry ....:):)")
+  }
+}
+```
+
+#### 8.3.2、类型投影
+
+- 类型投影是指：在方法声明上，如果使用==外部类#内部类==的方式，表示忽略内部类的对象关系，等同于Java中内部类的语法操作，我们将这种方式称之为类型投影，即：忽略对象的创建方式，只考虑类型
+
+  ```scala
+  object ScalaInnerClassTypeInjectionDemo extends App {
+      val outer1: ScalaOuterClass = new ScalaOuterClass()
+      val inner1 = new outer1.ScalaInnerClass()
+      val outer2: ScalaOuterClass = new ScalaOuterClass()
+      val inner2 = new outer2.ScalaInnerClass()
+      inner1.test(inner1) // ok
+      /*
+      错误分析：
+   	1.Java中的内部类从属于外部类，因此在java中inner.test(inner2)就可以，因为是按类型来匹配的。
+   	2.Scala中内部类从属于外部类的对象，所以外部类的对象不一样，创建出来的内部类也不一样，无法互换使用
+   	3. 比如你使用ideal 看一下在inner1.test()的形参上，它提示的类型是 outer1.ScalaOuterClass, 而不是ScalaOuterClass
+       */
+      inner1.test(inner2)
+  }
+  class ScalaOuterClass {
+    class ScalaInnerClass {
+      /*
+          这里的ScalaOuterClass#ScalaInnerClass就是类型投影
+          它的作用是忽略对象的创建方式，只考虑类型
+       */
+      def test(ic: ScalaOuterClass#ScalaInnerClass): Unit = {
+        System.out.println(ic)
+      }
+    }
+  }
+  ```
 
 ## 9、隐式转换和隐式参数
 
-- 高精度->低精度 每次都toXxx很麻烦，引出隐式转换的需求
+- 隐式转换是Scala特有语法
+- 高精度->低精度 将来转换很多，每个都toXxx很麻烦，引出隐式转换的需求
+- 如果在Idea看到下划实线，表示使用了隐式转换
 
-### 9.1、隐式转换
+### 9.1、隐式转换函数
 
-- 隐式转换函数是以==implicit==关键字声明的带有==单个参数==的函数。这种函数将会==自动应用==，将值从一种类型转换为另一种类型（由程序员自己来决定从什么类型转换为什么类型）
-- 如果==在Idea看到下划实线，表示使用了隐式转换==
-- 当发现程序有误时，Scala编译器会尝试在隐式函数列表中查询可以进行转换的函数
-  - 转换的本质是编译器在生成.class文件时，就帮助我们做了转换
-  - 底层是 3.5 => f1(3.5)
-- 隐式转换函数的函数名可以是任意的，隐式转换与函数名称无关，只与函数签名：函数参数类型和返回值类型有关。
-  - 不是根据隐式函数名来匹配，是根据形参类型和返回值类型来匹配
-- 隐式函数可以有多个(即：隐式函数列表)，但是需要保证在当前环境下（一个作用域），只有一个隐式函数能被识别
-  - 要考虑隐式转换的作用域，在同一个作用域内，隐式转换时，只能有一个隐式函数被匹配
+- 隐式转换函数是以==implicit==关键字声明的带有==单个参数==的函数。这种函数将会==自动应用==，将值从一种类型转换为另一种类型（支持任意类型的转换，由程序员自己来决定从什么类型转换为什么类型）
+- 自动应用的说明 或 隐式转换的原理：
+  - ==编译不通过时，Scala编译器会尝试在隐式函数列表中查询可以进行转换的函数==
+  - 注意：是在编译阶段转换，不是在运行阶段
+- ==隐式转换函数==与函数名称无关，==只与函数签名（函数参数类型和返回值类型）有关==
+  - 编译器不是根据隐式函数名来匹配，是根据参数类型和返回值类型来匹配
+- 隐式函数可以有多个，即隐式函数列表，但是==需要保证在当前环境下（作用域），只有一个隐式函数能被匹配==
+  - 否则在转换时，编译器识别出有两个方法可以使用，但不确定调用哪一个，所以编译器出错
 
-### 9.2、隐式转换丰富类库功能
+```scala
+  def main(args: Array[String]): Unit = {
+    implicit def double2Int(d: Double) = d.toInt
+    // implicit def double2Int2(d: Double) = d.toInt 保证唯一
 
-- 如果需要为一个类增加一个方法，可以通过隐式转换来实现。（动态增加功能）比如想为MySQL类增加一个delete方法
-- 发现你这个类没有这个方法，编译器就会去找隐式转换，看能否把你这个类转换为拥有这个方法的类
+    val num1: Int = 8.8 // 反编译：编译器自动将6.6转换成double2Int$1(6.6)
+    val num2: Int = 6.6
+  }
+```
+
+### 9.2、隐式转换函数丰富类库功能
+
+- 如果需要为一个类增加一个方法，可以通过隐式转换来实现。动态增加功能，比如想为MySQL类增加一个delete方法
+- 在当前程序中，如果想要给MySQL类增加功能是非常简单的，但是在实际项目中，如果想要增加新的功能就会需要改变源代码，这是很难接受的。而且违背了软件开发的OCP开发原则 [open close principle :  open: 打开，对功能的扩展开放，close : 关闭，对代码修改关闭] 在这种情况下，可以==通过隐式转换函数给类动态添加功能==。
+- 原理：编译时发现你这个类没有这个方法，编译器就会去找隐式转换函数，看能否把你这个类转换为拥有这个方法的类，这样就可以给类动态添加功能，又不影响其本身
+
+```scala
+  def main(args: Array[String]): Unit = {
+    // 将MySQL转成DB。
+    implicit def addDelete(mysql: MySQL): DB = {
+      new DB
+      // 这里也可以传递参数，做一些较为复杂的业务操作，比如MySQL可以传递一个用户名、密码等信息给DB等
+    }
+
+    // MySQL ==> DB， 同时还保留MySQL类本身的功能
+    val mysql = new MySQL
+    mysql.delete() // 反编译：addDelete$1(mySQL).delete()
+    mysql.insert()
+  }
+
+  class MySQL {
+    def insert(): Unit = println("插入数据")
+  }
+
+  class DB {
+    def delete(): Unit = println("删除数据")
+  }
+```
 
 ### 9.3、隐式值
 
