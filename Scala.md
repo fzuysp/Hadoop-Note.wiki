@@ -1,4 +1,4 @@
-# Scala
+Scala
 
 ## 1、概述
 
@@ -226,7 +226,10 @@
 
   - 对于Scala来说一切皆对象，所以所有数据类型都是对象，所以==字符串常量、常量/字面量也是对象==![](images/1546614439174.png)
 
-- 相对于Java的类型系统，Scala要复杂些！也正是这复杂多变的类型系统才让面向对象编程和函数式编程完美的融合在了一起
+- 层级关系[Class Hierarchy]
+
+  - 子类和父类的继承关系[Subtype]
+  - 隐式转换[implicit Conversion]
 
   ![img](images/clip_image002.png)
   - 在Scala中数据类型分为两大类型：==AnyVal值类型、AnyRef引用类型==
@@ -410,7 +413,20 @@
   }
   ```
 
-### 2.3、值类型转换
+  - Nothing类型没有实例，它对于==泛型结构==是有用处的。举例：空列表Nil的类型是List[Nothing]，它是List[T]的子类型，T可以是任何类。（父类引用指向子类对象）
+
+    ```scala
+        println(Nil.isInstanceOf[List[Nothing]]) // true
+        val res = Nil
+        println("res=" + res) // List()
+    
+        val cols: List[String] = Nil //
+        val cols2: List[Int] = Nil //
+    
+        println(cols + " " + cols2) // List() List()
+    ```
+
+### 2.3、值类型换
 
 #### 2.3.1、基本隐式转换
 
@@ -1107,8 +1123,6 @@ object BreakDemo {
 ### 5.1、概念说明
 
 - 在Scala中，方法（method）和函数（function）几乎可以等同（比如他们的定义、使用、运行机制都一样的），只是函数的使用方式更加的灵活多样（方法转函数）
-  - 有些语言，比如go语言直接使用两个不同的关键字来区分方法和函数
-  - Scala没有在定义的时候使用关键字区分，而是在使用代码的时候把它们区分开来
 
 ```scala
   def main(args: Array[String]): Unit = {
@@ -1153,13 +1167,13 @@ class Dog {
   - 比如：在Scala当中，函数是一等公民，像变量一样，既可以作为函数的参数使用，也可以将函数赋值给一个变量，或者直接把一个匿名函数作为参数传递给另一个函数，==函数的创建不用依赖于类或者对象==，所以函数的形式就变得非常多样化；而在Java当中，方法的创建则要依赖于类、抽象类或者接口
 - ==函数和方法本质上没有区别==，只是形式上有点变化，使用环境不一样，身份就不一样（家庭、学校），使用在函数式编程就是函数、使用在oop就是方法，而且**函数式编程还和面向对象编程融合在一起**
 
-### 5.2、函数/方法的声明/定义
+### 5.2、函数/方法的声明
 
-#### 5.2.1、def声明/定义
+#### 5.2.1、方法声明：def
 
 ```scala
-// 函数/方法声明关键字为def [definition]
-def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
+// 方法声明关键字为def [definition]
+def 方法名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
 	语句...
 	[return] 返回值 // 没有return，默认以执行到最后一行的结果作为返回值
 }
@@ -1177,9 +1191,22 @@ def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
 
     - 如果函数明确使用return，那么函数返回就不能使用自行推断了，必须使用【: 返回值类型 =】
 
+      - 有一种情况：需要使用return结束方法，这时候也不能使用类型推断，必须指明返回值类型，如果此时不确定返回值类型，可以指定类型为Any
+
+        ```scala
+          def getAge(pwd: String): Any = {
+            if (!pwd.equals(this.pwd)) {
+            	println("你无权查看..")
+            	return
+              // return new Exception("你无权查看..")
+            }
+            return this.age
+          }
+        ```
+
     - 总结：==无法使用类型推断：return、递归==
 
-    - 如果明确函数无返回值或不确定返回值类型，那么返回值类型可以省略，即使用类型推导，或声明为Any。推荐使用类型推导，因为不确定返回值类型，默认返回值类型就为Any。
+    - 如果明确方法无返回值或不确定返回值类型，那么返回值类型可以省略，即使用类型推导，或声明为Any。推荐使用类型推导，因为不确定返回值类型，默认返回值类型就为Any。
 
       ```scala
         def f1(s: String) = {
@@ -1214,14 +1241,14 @@ def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
   */
   ```
 
-#### 5.2.2、函数/方法的注意事项
+#### 5.2.2、方法的注意事项
 
-- 如果函数没有形参，调用时可以不带()
+- 如果方法没有形参，调用时可以不带()
 
   ```scala
     def main(args: Array[String]): Unit = {
-      sayOk 	// 使用def定义的函数，如果没有形参，调用时可以不带()
-      sayHi() // 使用变量定义的函数，不管怎样调用时都得带()，调用时表示是个函数
+      sayOk 	// 方法如果没有形参，调用时可以不带()
+      sayHi() // 函数不管怎样调用时都得带()，否则只是个变量
     }
   
     def sayOk(): Unit = {
@@ -1233,7 +1260,7 @@ def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
     }
   ```
 
-- 在声明形参时，可以直接赋默认值，这时调用函数时，如果没有指定实参，则会使用默认值。如果指定了实参，则实参会覆盖默认值。
+- 在声明形参时，可以直接赋默认值，这时调用方法时，如果没有指定实参，则会使用默认值。如果指定了实参，则实参会覆盖默认值。
 
   ```scala
     def main(args: Array[String]): Unit = {
@@ -1276,7 +1303,7 @@ def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
   f(p2="v2") // (√) 正确：p1有默认值, p2使用带名参数指定实参，所有两个形参都有值，因此正确
   ```
 
-- 函数的形参默认是val的，因此不能在函数中进行修改
+- 方法的形参默认是val的，因此不能在方法中进行修改
 
   ```scala
   def test(n1 : Int): Unit = {
@@ -1307,10 +1334,10 @@ def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
   ```scala
     /*
     注意几点细节：
-    	1. 嵌套的函数在底层是 函数名$1()..
+    	1. 嵌套的方法在底层是 方法名$1()..
     	2. 依旧遵守就近原则
     	3. 作用域还是在一对{}内
-    	4. 遵守顺序控制，函数也是前项引用，即函数声明了才能使用
+    	4. 遵守顺序控制，方法也是前向引用，即方法声明了才能使用
     */
     def main(args: Array[String]): Unit = {
       def sayOk(): Unit = { // 底层源码为sayOk$1()
@@ -1343,7 +1370,7 @@ def 函数名 ([参数名: 参数类型], ...)[[: 返回值类型] =] {
     }
   ```
 
-#### 5.2.3、functionx变量声明/定义
+#### 5.2.3、函数声明：val
 
 ```scala
 val 函数名 = ([参数名: 参数类型], ...) => {
@@ -1352,22 +1379,32 @@ val 函数名 = ([参数名: 参数类型], ...) => {
 }
 ```
 
-- 【MyIdea】 把一个函数/方法 赋值给一个变量
-  - 不能写返回值类型，使用类型推断
+- 函数的类型是functionx，x表示形参个数
 
-  - 不能写return，默认以执行到最后一行的结果作为返回值
+- 固定写法=>，不能写返回值类型，默认使用类型推断
 
-  - 调用时，函数/方法名必须加上()，表示是函数，就算没有形参也得加上()，否则不执行，认为是变量
+- 不能写return，默认以执行到最后一行的结果作为返回值
 
-    ```scala
-    val f = () => "world"
-    println(f)   // <function0>
-    println(f()) // world
-    ```
+- 调用时，函数必须加上()，就算没有形参也得加上()，否则不执行，认为是变量
 
-  - 变量类型根据形参个数决定，function1,...
+  ```scala
+  val f = () => "world"
+  println(f)   // <function0>
+  println(f()) // world
+  ```
 
-  - 可以使用这种方式来定义方法，但是不能像方法转函数那样赋值给一个变量
+- 方法转函数
+
+  ```scala
+    def main(args: Array[String]): Unit = {
+      val f = say _
+      println(f())
+    }
+  
+    def say() = println("hello")
+  ```
+
+- 不用太过纠结于函数和方法，本质都是一样的
 
 #### 5.2.4、过程
 
@@ -1451,7 +1488,7 @@ val 函数名 = ([参数名: 参数类型], ...) => {
     }
   
   // 计算x的n次方
-  // 难点，就是去确定函数的形式
+  // 难点，就是去确定方法的形式
     def mi(x: Int, n: Int): Double = {
       if (n == 0) 1.0
       else if(n > 0) x * mi(x, n - 1)
@@ -1578,6 +1615,8 @@ val 函数名 = ([参数名: 参数类型], ...) => {
 
 ### 5.7、初步了解高阶函数
 
+- 高阶函数需要传递一个函数时，把方法传进去也可以（会转成函数），本质是一样的
+
 ```scala
     def main(args: Array[String]): Unit = {
         // 需求：打印从n到0的数字
@@ -1629,11 +1668,6 @@ val 函数名 = ([参数名: 参数类型], ...) => {
         str.foreach(res3 *= _.toLong)
    }
 ```
-
-- 【MyIdea】：**函数也是类**，体现在哪？
-  - 函数里可以定义局部变量 --> 类里定义成员变量
-  - 函数里可以定义函数 --> 类里定义方法
-  - 所以个人猜想，高阶函数可以把函数传递，实际上是因为可以把函数当做类
 
 ## 6、面向对象编程（基础）
 
@@ -1696,9 +1730,14 @@ public class Cat {
 
 ### 6.1、属性（基础）
 
-- 属性的定义语法同变量：[访问修饰符] var 属性名称 [：类型] = 属性值
+- 属性的定义语法同变量：[访问修饰符] var | val 属性名称 [：类型] = 属性值
 
-  - 访问修饰符如果不写，默认为private（老马认为这样利于封装，且提供了公有的方法来访问）
+  - private var xxx --> 默认生成 private xxx()、private xxx_$eq()
+  - private val xxx --> 默认生成 private xxx()
+  - var xxx --> 默认生成 public xxx()、public xxx_$eq()
+  - val xxx --> 默认生成 public xxx()
+
+- 形式上看 ==对象.属性== 是直接访问属性，其实==底层仍然是访问对应的getter和setter==，所以目前很多新的框架，在进行反射时，也支持对属性的直接反射
 
 - Scala中声明一个属性，必须显示的初始化，然后根据初始化数据的类型自动推断，属性类型可以省略
 
@@ -1730,8 +1769,6 @@ public class Cat {
       |    Float Double     |    0.0     |
       | String 和 引用类型  |    null    |
       |       Boolean       |   false    |
-
-- 通过反编译可知，Scala对象对属性的操作，本质上是对方法的操作
 
 ### 6.2、创建对象
 
@@ -1769,11 +1806,11 @@ public class Cat {
 
 - 主构造器的声明直接放置于类名之后
 
-- ==主构造器会执行类定义中的所有语句，底层是把类中写的语句放到主构造器中==，这里可以体会到Scala的函数式编程和面向对象编程融合在一起，即构造器也是方法/函数，传递参数和使用方法和前面的函数部分内容没有区别。
+- ==主构造器会执行类定义中的所有语句，底层是把类中写的语句放到主构造器中==
 
   ```scala
   class Person(pName: String, pAge: Int) { // 主构造器
-    // 有个小细节，pName不能取名为name，不像java中可以this.name = name <-- 把类当做函数  
+    // 这里pName不能取名为name，不像java中可以this.name = name
     var name = pName
     var age = pAge
     say
@@ -1808,13 +1845,7 @@ public class Cat {
   }
   ```
 
-- 如果主构造器无参数，小括号可省略，构建对象时调用的构造方法的小括号也可以省略
-
-- 【MyIdea】**类是函数**，体现在哪呢？
-
-  - 定义属性（局部变量）、定义方法（任何的语法结构都可以嵌套其他语法结构，函数中继续定义函数）
-  - 执行类（函数）中的所有语句，不包括方法的定义
-  - 没有形参，定义、调用时都可以省略()
+- 如果主构造器无参数，可省略()，构建对象时调用的构造方法的()也可以省略
 
 - 如果想让主构造器变成私有的，可以在()之前加上private，这样用户不能直接通过主构造器来构造对象了
 
@@ -1828,8 +1859,7 @@ public class Cat {
 
 - ==辅助构造器无论是直接或间接，最终都一定要调用主构造器==，执行主构造器的逻辑，而且需要放在==第一行==，这点和Java一样，Java中一个构造器要调用同类的其它构造器，也需要放在第一行
 
-  - 因为Scala通过这个机制，才能==完成父类的初始化==
-  - 且辅助构造器不允许调用父类构造器
+  - 因为辅助构造器不能调用父类构造器，只能让主构造器在class SonClass extends FatherClass这条线上去调用父类构造器，完成父类的初始化
 
   ```scala
   object ConstructorDemo {
@@ -1915,14 +1945,14 @@ public class Cat {
   ```scala
       val person = new Person("jack")
       // 这里调用对象的name属性，其实并不是属性，而是方法，因为方法无参数，所以省略了小括号
-      // 感觉和调用属性一样，这体现了Scala语言访问一致性，这点在前面已经说过了
+      // 感觉和调用属性一样，这体现了Scala语言访问一致性
       println(person.name) // person.name()
       person.name = "tom"  // person.name_$eq("tom)
   ```
 
 - JavaBeans规范定义了Java的属性是像getXxx()和setXxx()的方法。许多Java工具（框架）都依赖这个命名习惯。为了Java的互操作性。将Scala字段加@BeanProperty时，这样会自动生成规范的setXxx/getXxx方法。这时可以使用对象.setXxx()和对象.getXxx()来调用属性。
 
-  - 给某个属性加入@BeanPropetry注解后，会生成getXxx()和setXxx()，但对原来底层自动生成的xxx()，xxx_$eq()方法，没有冲突，二者可以共存。
+  - 给某个属性加入@BeanPropetry注解后，会生成getXxx()和setXxx()，而且对原来底层自动生成的xxx()，xxx_$eq()方法，没有冲突，二者可以共存。
 
   ```scala
     def main(args: Array[String]): Unit = {
@@ -1939,7 +1969,7 @@ public class Cat {
 
 ### 6.6、对象的创建流程（面试）
 
-- 加载Person.class
+- 加载.class（本类和父类的.class）
 - 在堆中给对象分配（开辟）空间 --> 创建对象
 - 调用父类的主构造器和辅助构造器完成对父类的初始化
 - 调用本类的主构造器和辅助构造器完成对本类的初始化 --> 对象初始化
@@ -2096,7 +2126,7 @@ public class Cat {
   class Person(@_root_.scala.beans.BeanProperty name: String)
   ```
 
-#### 7.1.3、包对象
+#### 7.1.3、包对象及其底层分析
 
 - 包可以包含类、对象和特质trait，但不能包含函数/方法或变量的定义。这是Java虚拟机的局限。为了弥补这一点不足，scala提供了包对象的概念来解决这个问题。
 
@@ -2111,7 +2141,7 @@ public class Cat {
     package pkg {
       // 因为PkgTest和pkg这个包对象在com.yes.pkg包下，因此也可以使用pkg包对象中定义的内容
       object PkgTest extends App {
-        println("name = " + name)
+        println("name = " + name) // package$.MODULE$.name()
         println(f1)
       }
     }
@@ -2120,11 +2150,12 @@ public class Cat {
 
 - 包对象的底层实现机制分析（重点）
 
-  - 在==父包中创建包对象==后，在==本包下生成public final class package和public final class package$==
+  - 在==父包中创建包对象==后，在==本包下生成==public final class ==package==和public final class ==package$==
     - 为什么在父包中创建包对象呢？因为包对象和包是平级的关系
     - 包对象名称需要和包名一致，一般用来对包的功能补充
     - 每个包最多只有一个包对象，因为生成的包对象的.class都是package和package$，只是分布在不同的包下
-  - 通过package$的静态实例MODULE$完成对包对象中的属性和方法的调用
+  - ==通过package$的静态实例MODULE$完成对包对象中的属性和方法的调用==
+  - 【MyIdea】**包对象就是一个伴生对象**，把变量和方法写在包对象中，通过包对象的MODULE$调用
 
   ![1547122834607](images/1547122834607.png)
 
@@ -2132,9 +2163,9 @@ public class Cat {
 
 - 老马将访问方式分成三大类：
   - 处处可以访问的public --> Scala没有public关键字，==默认即public==
-    - 方法默认即public，属性默认底层是private，但是默认生成的方法是public，即属性在使用上也是public
+    - 方法默认即public，属性默认底层是private，但是默认生成的xxx()和xxx_$eq()是public，即属性在使用上也是public
   - 只能在本类和伴生对象、以及子类能访问的protected
-    - Scala中==protected==权限比Java中更严格，==在编译器层面上控制，只能子类访问==，同包无法访问
+    - Scala中==protected在编译器层面上控制，只能子类和本类访问==，同包无法访问
     - Java的protected，同包，子类（同包、不同包）都可以访问
   - 本类和伴生对象可以访问的private
     - 本类和伴生对象在本质上（Java）就是一体的
@@ -2147,13 +2178,15 @@ public class Cat {
 |  default   |     private      |          public           |    √     |  √   |   √    |
 | protected  |     private      | public（理解为protected） |    √     |  √   |   ×    |
 
+- Scala的属性天然封装，在底层都是private
+
 | 方法修饰符 |     底层方法的修饰符      | 伴生对象 | 子类 | 其他类 |
 | :--------: | :-----------------------: | :------: | :--: | :----: |
 |  private   |          private          |    √     |  ×   |   ×    |
 |  default   |          public           |    √     |  √   |   √    |
 | protected  | public（理解为protected） |    √     |  √   |   ×    |
 
-- 注意：==伴生类通过类.xxx访问伴生对象的内容，伴生对象通过对象.xxx访问伴生类的内容==
+- 注意：==伴生类通过 类.xxx 访问伴生对象的内容，伴生对象通过 对象.xxx 访问伴生类的内容==
 
 - 包的访问权限（表示属性有了限制，同时包也有了限制）
 
@@ -2235,41 +2268,1324 @@ public class Cat {
 
 ### 7.3、封装
 
+- 封装[encapsulation]就是把抽象出的数据/属性和对数据的操作/方法封装在一起，数据被保护在内部，程序的其它部分只有通过被授权的操作（成员方法），才能对数据进行操作。 
+- 封装的好处
+  - 隐藏实现细节
+  - 可以对数据进行验证，保证安全合理
+- Scala的属性虽然都是private，但是默认修饰的属性底层生成的xxx()和xxx_$eq是简单的赋值和返回，如果需要对属性赋值进行判断、以及对获取属性设置权限，则需要我们手动进行封装：
+  - 将属性进行私有化，则默认生成的xxx()和xxx_$eq也会变成私有的
+  - 提供公共的getter和setter，加入业务逻辑
 
+### 7.4、继承
 
-- Scala就是天然的封装代码，属性都是private
+- 和Java一样，Scala也支持类的单继承
 
----
+- Scala继承的基本语法：class 子类名 extends 父类名
 
-- 子类看起来是继承父类的属性，实际上是继承父类的方法（getter setter），
-  - 其实是都继承下来，只是没有权限访问，可以通过查看debug查看
-- 通过查看不可访问（代表父类有，但是你访问不了），不能解析（代表父类没有）
-- obj.asInstanceof[T] obj本身没有转换，是返回的值是T类型
-- 如果父类引用，修改了自己的属性，那么向下转型时，是怎样的？可以
-- 注意下，如果是方法使用protected修饰，也是public，记得自己测试下权限
-- myidea scala把属性弱化了，或隐藏了，由方法来替代
+- 继承好处：提高代码复用性；提高代码的扩展性和维护性（父类一改子类全部改）【面试】
 
----
+  - 当给父类增加属性或者方法后，其子类就自动的继承并能使用了，而且如果父类的方法不适用，子类还能重写改进，所以扩展性提高了
 
-- abstract只能用来修饰class（测试下使用abstract修饰方法，看报的错误信息）
-- 抽象方法可以写到返回类型，写了就指定，没写就是类型推断
+- Scala子类继承了父类所有的属性和方法
+
+  - 子类可以直接访问父类定义为默认或protected的属性（本质是访问对应的xxx()和xxx_$eq）
+
+  - 子类无权访问父类定义为私有的属性，但是子类还是继承了该私有属性
+
+    - 直接调用该私有属性，编译器报Symbol xxx id inaccessible from this place，表示编译器知道你继承了该属性，但是你无权访问；如果编译器报Cannot resolve symbol xxx，则表示你确实没有继承，无法解析。所以子类还是继承了父类所有的属性，方法同理
+
+    - 还可以通过debug代码证明
+
+      ![](images/继承的属性.png)
+
+#### 7.4.1、重写方法
+
+- Scala明确规定，重写一个非抽象方法需要用override修饰符，调用超类的方法使用super关键字
+
+  ```scala
+  class Person {
+    var name : String = "tom"
+    def printName() = println("Person printName() " + name)
+  }
+  class Emp extends Person {
+    // 重写需要显式使用override
+    override def printName() {
+      println("Emp printName() " + name)
+      // 要调用父类的方法，使用super，否则默认为this，死龟
+      super.printName()
+    }
+  }
+  ```
+
+#### 7.4.2、类型检查和转换
+
+- Any中定义了isInstanceOf、asInstanceOf方法，所以任何类都可以使用isInstanceOf、asInstanceOf
+
+- 要测试某个对象是否属于某个给定的类，可以用isInstanceOf[T]
+
+  - obj.isInstanceOf[T]就如同Java的 obj instanceof T 判断obj是不是T类型
+
+- 用asInstanceOf[T]将父类引用转换为子类的引用
+
+  - obj.asInstanceOf[T]就如同Java的 (T) obj 将obj强转成T类型。
+
+    ```scala
+    class Son extends class Father
+    
+    val father: Father = new Son 
+    val son = father.asInstanceOf[Son] // father并没有强转，是强转后返回的结果是Son类型
+    
+    val son2 = new Son
+    val father2 = son2.asInstanceOf[Father] // 本质还是Son类型
+    ```
+
+  - father还是Father类型，**调用asInstanceOf本身并没有强转**，只不过强转后返回的结果son是Son类型
+
+  - father2引用原本（最初）指向堆空间的对象是什么类型（即new的是什么类型），其本质就是什么类型
+
+    - **强转的是引用的类型，但其本质还是new的类型** --> 注意动态绑定，编译看左边，运行看右边，这个时候引用的类型就决定你有什么方法可以调用，编译过了，才看你本质什么类型，有没有覆盖方法！
+
+  - 父类引用要想转换为子类引用，则父类引用必须原本指向子类对象 --> 向下转型
+
+  - 子类引用也可以转换为父类引用 --> 向上转型
+
+    - 参考7.4.4覆写字段的Scala案例
+
+- classOf()获取对象的全类名。
+
+  ```scala
+    def main(args: Array[String]): Unit = {
+      // 注意：这里使用多态，必须明确指定类型，否则类型推断默认是new的类型  
+      val person: Student = new Student()
+      val bool = person.isInstanceOf[Student]
+      println("bool = " + bool) // bool = true
+      // 要想让父类转成子类（向下转型），父类引用必须原先就指向子类对象
+      val student = person.asInstanceOf[Student]
+      println(student.sayHello)
+      println(classOf[Person]) // class com.yes.scala.HelloScala$Person
+    }
+    class Person {
+      def sayHi = "say Hi"
+    }
+    class Student extends Person {
+      def sayHello = "say hello"
+    }
+  ```
+
+- 类型检查和转换的最大价值在于：可以判断传入对象的类型，然后转成对应的子类对象，进行相关操作，这里也体现出多态的特点。
+
+  ```scala
+    def main(args: Array[String]): Unit = {
+      val person = new Person
+      val worker = new Worker
+      val emp = new Emp
+  
+      say(person)
+      say(worker)
+      say(emp)
+    }
+  
+    def say(p: Person): Unit = {
+      // 不能将p.isInstanceOf[Person]放在最前，否则匹配不了后面的
+      if (p.isInstanceOf[Worker]) p.asInstanceOf[Worker].sayHello
+      else if (p.isInstanceOf[Emp]) p.asInstanceOf[Emp].sayOk
+      else if (p.isInstanceOf[Person]) p.sayHi
+      else println("类型错误")
+    }
+  
+    class Person {
+      def sayHi = println("say Hi")
+    }
+  
+    class Worker extends Person {
+      def sayHello = println("say hello")
+    }
+  
+    class Emp extends Person {
+      def sayOk = println("say Ok")
+    }
+  ```
+
+#### 7.4.3、超类的构造
+
+- 在Java中，创建子类对象时，子类的构造器总是去调用一个父类的构造器（显式或者隐式调用）。
+
+  - Java的子类是可以指定使用父类的哪个构造器完成对父类初始化
+
+- 在Scala中，也是要完成对父类的初始化
+
+  - Scala中父类的构造器不能直接调用，只允许子类在**class Son(...) extends Father(...)**这条线上去调用父类构造器完成父类的初始化，具体说明：
+    - 不允许在主构造器中使用super(xxx)，没有这种语法
+    - 不允许辅助构造器调用父类构造器，所以辅助构造器第一行必须直接或间接地调用主构造器
+  - class Son(name: String) extends Father(name)表示：
+    - Son的主构造器得到name参数，然后把name传给Father的构造器Father(name)，完成父类的初始化
+
+  ```scala
+    def main(args: Array[String]): Unit = {
+      // 需求：在父类中初始化name，在子类中初始化age
+      new Son("tom", 20)
+    }
+  
+    class Father(var name: String) {
+      var age: Int = _
+      println("Father初始化name = " + name)
+      def this() {
+        this("jack")
+      }
+    }
+  
+    // class Son() extends Father { // 在这不是只能调用父类的主构造器，辅助构造器也行
+    class Son(sName: String, sAge: Int) extends Father(sName) {
+      /*
+        class Son(sName: String, sAge: Int) extends Father(sName)的底层：
+        public Son(final String sName, final int sAge) {
+          super(sName);
+          this.age_$eq(sAge)  ;
+          ...
+        }
+     */
+      // 不允许在主构造器中 super(name)，没有这种语法
+      // def this() { super("tom") }，也不允许在辅助构造器中调用父类构造器
+      
+      this.age = sAge
+      println("Son初始化age = " + age)
+  
+      println(s"name = $name age = $age")
+    }
+  ```
+
+#### 7.4.4、覆写字段
+
+- 在Java中，只有方法的重写，没有属性/字段的重写，准确的讲，是隐藏字段代替了重写
+
+  - 在运行过程中，调用对象的成员方法，JVM会将当前调用的方法和对象的实际内存进行绑定 --> 动态绑定
+  - Java中的成员属性没有动态绑定技术，在哪里声明，在哪里使用
+
+  ```java
+  public class JavaExtendsDemo {
+      public static void main(String[] args) {
+          //1. 当我们对象调用方法时，会和对象的内存地址进行绑定 --> 动态绑定机制
+          //2. 当我们对象调用属性时，没有动态绑定机制，即在哪里调用就返回哪个属性值（就近原则）
+          A a = new B();
+          System.out.println(a.sum());  //40 -> 30 //如果没有注销B的sum，结果是40，注销后是30
+          System.out.println(a.sum1()); //30 -> 20 //如果没有注销B的sum1，结果是30，注销后是20
+      }
+  }
+  
+  class A {
+      public int i = 10;
+      /*
+       B注销sum()后，没有sum()，就调用父类A的sum()，而sum()中又调用了getI()，B有就调用B的getI()
+       而B的getI()返回的i在B中有声明，所以i=20，所以sum()的结果是30
+      */
+      public int sum() { return getI() + 10; }
+      /*
+       同理，B注销sum1()后，就调用父类A的sum1()，sum1()中的i在A中有声明，所以i=10，所以最终结果是20	 */
+      public int sum1() { return i + 10; }
+      public int getI() { return i; }
+  }
+  
+  class B extends A {
+      public int i = 20;
+  //    public int sum() { return i + 20; }
+      public int getI() { return i; }
+  //    public int sum1() { return i + 10; }
+  }
+  ```
+
+- **覆写字段本质是重写xxx()和xxx_$eq()**，且Scala的方法仍然遵守动态绑定机制，以及Scala对象.属性都是调用对应的方法操作，因此可以通过重写方法来实现覆写字段的效果！
+
+  ```scala
+  object TestFiledOverride {
+    def main(args: Array[String]): Unit = {
+      val obj: A = new B()
+      // obj.age 实际是调用的方法 obj.age()
+      println("obj.age = " + obj.age) // 20
+      
+      val obj2: B = new B()
+      // obj2.age 实际是调用的方法 obj2.age()
+      println("obj2.age = " + obj2.age) // 20
+      
+      // 强转只是强转引用的类型，并不会改变其本质，最初new的是什么类型，就还是什么类型，
+      // 所以obj3调用的age()还是B的age()
+      val obj3 = obj.asInstanceOf[A]
+      println("obj2.age = " + obj2.age) // 20
+    }
+  }
+  
+  class A {
+    // 在对应的.class 文件生成 public age()...
+    val age : Int = 10
+  }
+  
+  class B extends A {
+   
+    // 在对应的.class 文件生成 public age()...，这个方法覆盖了父类的 public age()...
+    override val age : Int = 20
+  }
+  ```
+
+- 覆写字段的注意事项和细节：
+
+  - 覆写字段本质是覆写对应的xxx()和xxx_$eq()，所以覆写字段还是使用override关键字
+
+  - val属性只能重写另一个val属性 或 重写不带参数的def
+
+    ```scala
+      class A {
+        // 如果我们将val age 改成 var age 就会报错
+        // 分析原因
+        /*
+          因为：如果写成了 var age : Int = 10, 那么在对应的 .class 文件就会生成
+          public int age() 和 public void age_$eq(xx) 的方法。
+      
+          但是：子类 B 对应的 .class 文件因为是
+          override val age : Int = 20 只会生成 public int age()
+      
+          这样就会出现对B类的对象进行设置和取值不一致的问题：
+          age = 40  调用的是A类的 public void age_$eq(xx)
+          println(age) 取值时，调用的是B类的 public int age()
+          这时不一致的问题出现了，可能出现你设置的age是40，
+          但取出来的age是其他的值（比如age在子类B构造器初始化过）
+          因此在scala中子类的val只能去重写父类的val 
+         */
+        val age: Int = 10
+      }
+    
+      class B extends A {
+        override val age: Int = 20
+      }
+    ```
+
+    ```scala
+    class A {  
+      def sal(): Int = {
+          return 10
+      }
+    }
+    
+    class B extends A {
+      override val age : Int = 20
+      /*
+       说明这里的 override val sal : Int = 20 在对应的.class 中会生成
+       public int sal() {}.. 方法，因此就重写了A类的sal()方法
+       特别注意：如果A类的 sal()方法是有参数的，
+       比如：sal(i:Int)那么就不能构成方法重写，属于重载的概念
+       */
+      override val sal : Int = 20
+    }
+    
+    ```
+
+  - 重写抽象属性
+
+    - 属性没有初始化就是抽象属性
+
+    - ==抽象属性并不会声明，但是会自动生成抽象方法，所以类必须声明为抽象类==
+
+      ```scala
+      abstract class A {
+        var age: Int = 10 // 普通属性
+        var name: String  // 抽象属性
+      }
+      
+      class B extends A {
+        override var name: String = _
+      }
+      
+      public abstract class A {
+          public abstract String name();
+          public abstract void name_$eq(final String p0);
+      }
+      
+      public class B extends A {
+          private String name;
+          
+          @Override
+          public String name() { return this.name; }
+          
+          @Override
+          public void name_$eq(final String x$1) { this.name = x$1; }
+      }
+      ```
+
+    - 如果是覆写一个父类的抽象属性，那么override关键字可省略。原因：父类的抽象属性，生成的是抽象方法，本质是实现方法，因此就不涉及到方法重写的概念，因此override可省略，保留也不报错
+
+#### 7.4.5、抽象类
+
+- 在Scala中，通过abstract关键字标记不能被实例化的类-->抽象类
+
+  - 抽象类可以有普通属性、抽象属性（没有初始化的属性）
+
+  - 抽象类可以有普通方法、抽象方法
+
+    - 抽象方法只要省掉方法体即可，不可以画蛇添足用abstract标记，因为==abstract关键字只能用来修饰类==
+
+      abstract modifier can be used only for classes
+
+    - ==抽象方法最好指定返回类型，没写就默认是Unit==
+
+  ```scala
+  abstract class Employee {
+    var name:String = _ // 普通属性
+    var sal:Double      // 抽象属性
+  
+    def work = "努力工作..." // 普通方法
+    def getAnnual(): Double // 抽象方法
+  }
+  ```
+
+- 抽象类的价值更多是在于设计，是设计者设计好后，让子类继承并实现抽象类
+
+- Scala抽象类使用的注意事项
+
+  - 如果一个类继承了抽象类，则它必须实现抽象类的所有抽象方法和抽象属性，除非它自己也声明为abstract类
+  - 抽象方法和抽象属性不能使用private、final来修饰，因为这些关键字都是和重写/实现相违背的。
+
 - 老程序员把面向对象也叫oo
 
----
+#### 7.4.6、匿名子类
 
-- 怎么实现静态？总是通过一个（始终只有这一个的）MODULE$来调用
-- 伴生类中 通过伴生对象调用静态内容
-- 伴生对象中 通过伴生类的对象调用非静态内容
-- 单例懒汉式，可以通过内部静态类来解决线程安全问题
-- 设计模式可能不讲，自己去官网看视频
+- 和Java一样，可以通过包含带有定义或重写的代码块的方式创建一个匿名的子类
 
----
+  ```scala
+    def main(args: Array[String]): Unit = {
+      val monster = new Monster {
+        override var name: String = "牛魔王"
+        override def cry(): Unit = {
+          println(s"${name}哼哼叫唤..")
+        }
+      }
+      monster.cry()
+    }
+  
+    abstract class Monster {
+      var name: String
+      def cry()
+    }
+  ```
 
-- java的接口会多态传递，对解耦不好：C继承B，如果B实现A，那么C及其子类都能调用A的方法
-- 动态混入MixedIn，既可以让B获取特质，而且不会影响C
-- scala仍然是单继承，如果有父类，extend跟的是父类，父类写第一位置，
+## 8、面向对象编程（高级）
+
+### 8.1、伴生类和伴生对象
+
+- 静态属性、静态方法是属于类的，针对的是所有对象，并不是针对单独对象，所以老马认为静态并不是面向对象
+
+- Scala中静态的概念--==伴生对象==
+  - Scala语言是完全面向对象的语言，所以并没有静态的操作，即在Scala中没有静态的概念。
+  - 但是为了能够和Java语言交互，因为Java中有静态概念，就设计了一种特殊的对象来==模拟**类对象**==，我们称之为类的伴生对象。这个类的所有静态内容都可以放置在它的伴生对象中声明和调用
+
+  ```scala
+  /*
+    1.在同一个.scala文件中，如果有class Person和object Person，就称class Person为伴生类
+    2.在同一个.scala文件中，如果只有class Person，class Person就是一个普通的类
+    3.如果有class Person，class Person会在底层生成一个Person.class，
+      将Person非静态内容写入到class Person
+   */
+  class Person {
+    var name:String = _
+  }
+  /*
+    1.在同一个.scala文件中，如果有class Person和object Person，就称object Person为伴生对象
+      且在底层中，【class Person会生成Person.class】；
+      object Person会生成Person$.class，将Person的静态内容写入到object Person
+      
+    2.在同一个.scala文件中，如果只有object Person，【object Person会生成两个文件】，
+      一个Person.class（默认的内容），一个Person$.class（对应Object Person的内容）
+      所以有伴生对象必定有伴生类，但是有（普通）类不一定有伴生对象
+   */
+  object Person {
+    var age:Int = _
+    def say() = println("say hello")
+  }
+  ```
+
+
+#### 8.1.1、伴生对象底层分析
+
+- object Person是如何实现静态的效果呢？【面试】
+
+  - 反编译
+
+    ```scala
+    public class Person {
+        // ------------------------------class Person自己的内容------------------------------
+        private String name;
+        
+        public String name() { return this.name; }
+        
+        public void name_$eq(final String x$1) { this.name = x$1; }
+        
+        // 非静态的有可能去调用静态的内容，所以class Person会使用【Person$.MODULE$】去调用静态内容
+        // -----------------------通过Person$.MODULE$来包装object Person的内容---------------
+        
+        public static void age_$eq(final int x$1) { Person$.MODULE$.age_$eq(x$1); }
+        
+        public static int age() { return Person$.MODULE$.age(); }
+        
+        public static void say() { Person$.MODULE$.say(); }
+    }
+    // =====================================================================================
+    public final class Person$ {
+        public static final Person$ MODULE$;
+        private int age;
+        
+        static { new Person$(); }
+        
+        public int age() { return this.age; }
+        
+        public void age_$eq(final int x$1) { this.age = x$1; }
+        
+        public void say() { Predef$.MODULE$.println((Object)"say hello"); }
+        
+        private Person$() { MODULE$ = this; }
+    }
+    ```
+
+  - 从底层的代码分析，我们看到：
+
+    - 在调用object Person的属性和方法时，==总是通过**Person$.MODULE$**这个静态对象来调用属性和方法==
+
+      ```scala
+      object StaticDemo {
+        def main(args: Array[String]): Unit = {
+          println(Person.age)
+          println(Person.say())
+        }
+      }
+      // 如果在其他类调用object Person的属性和方法，反编译后发现也是通过Person$.MODULE$来调用的
+      public void main(final String[] args) {
+          Predef$.MODULE$.println((Object)BoxesRunTime.boxToInteger(
+      		Person$.MODULE$.age())); // Person$.MODULE$.age()
+          final Predef$ module$ = Predef$.MODULE$;
+          Person$.MODULE$.say();		 // Person$.MODULE$.say()
+          module$.println((Object)BoxedUnit.UNIT);
+      }
+      ```
+
+    - 在整个程序，==始终只有一个Person$.MODULE$==，就意味着MODULE$的属性和方法始终是同一个（即属性和方法只有一份，相当于是共享数据），这样就实现了静态的效果！
+
+#### 8.1.2、伴生对象快速入门案例
+
+- 案例：伴生对象解决小孩游戏问题
+
+  ```scala
+  // 有一群小孩在玩堆雪人，不时有新的小孩加入，请问如何知道现在共有多少人在玩
+  object ChildGame {
+    def main(args: Array[String]): Unit = {
+      val child1 = new Child("小明")
+      child1.playGame()
+      val child2 = new Child("小红")
+      child2.playGame()
+      // child1.showChild 静态内容只能通过伴生对象调用
+      Child.showChild
+    }
+  }
+  
+  class Child(cName: String) {
+    var name:String = cName
+  
+    def playGame(): Unit = {
+      println(s"${name}玩游戏")
+      Child.totalNum += 1
+    }
+  }
+  
+  object Child {
+    var totalNum: Int = 0
+    def showChild = println(s"共有${totalNum}个小孩玩游戏")
+  }
+  ```
+
+#### 8.1.3、伴生对象小结
+
+- Scala中伴生对象采用object关键字声明，伴生对象中声明的全是"静态"内容，可以通过伴生对象名称直接调用
+  - "静态"打引号是因为Scala没有static关键字，只是通过伴生对象实现静态效果而已
+- 伴生对象对应的类称之为伴生类，伴生对象的名称应该和伴生类名一致。
+- 伴生对象中的属性和方法都只能通过伴生对象名直接调用访问
+  - 在Scala中要调静态内容，只能通过伴生对象调用，不像Java对象可以调用静态内容，Scala更清晰，静态内容是属于类，不属于单个对象的，就只能让伴生对象调用静态内容！
+  - ==伴生类中 通过 伴生对象 调用静态内容==
+  - ==伴生对象中 通过 伴生类的对象 调用非静态内容==
+- 从语法角度来讲，所谓的伴生对象其实就是类的静态方法和静态变量的集合
+- 从技术角度来讲，==Scala还是没有生成静态的内容，只不过是将伴生对象生成了一个新的类，实现属性和方法的调用==。
+- 从底层原理看，伴生对象实现静态特性是依赖于public static final MODULE$ 实现的。 
+- 要求==伴生对象的声明应该和伴生类的声明在同一个源码文件==中，如果不在同一个文件中会运行错误！但是如果没有伴生类，也就没有所谓的伴生对象了，所以放在哪里就无所谓了。
+- 如果class A独立存在，那么A就是一个普通类， 如果object A独立存在，那么A就是一个"静态"性质的对象，即类对象，在object A中声明的属性和方法可以通过A.属性和A.方法来实现调用
+
+#### 8.1.4、伴生对象-apply方法
+
+- 在伴生对象中定义apply方法，可以实现通过 类名(参数) 方式来创建对象实例
+
+  - 发现 类名(参数) 时，会根据参数的类型去找对应的apply方法（即apply支持重载）
+
+  - 注意：
+
+    - ==声明apply方法时==，就算没有参数，也==不能省略apply后的()==，否则创建对象时编译器不识别
+
+    - 就算apply方法没有参数，==创建对象时，也不能省略类名后的()==，否则返回的是类型：类名.type
+
+      ```scala
+        val frock = Frock() // 省略apply后的()，编译器直接报apply does not take parameters
+        // val forck = Frock   省略Frock后的()，forck的类型不是Frock，而是Frock.type
+        ...
+        // def apply: Frock = new Frock() 错误
+        def apply(): Frock = new Frock()
+      ```
+
+  ```scala
+  object ApplyDemo {
+    def main(args: Array[String]): Unit = {
+      val car1 = Car("宝马", 10.1) // final Car car2 = Car$.MODULE$.apply("宝马", 10.1);
+      println(car1)
+      val car2 = Car("奔驰")
+      println(car2)
+    }
+  }
+  
+  class Car(cName: String, cPrice: Double) {
+    var name = cName
+    var price = cPrice
+    // Scala也是可以重写toString的
+    override def toString: String = { s"信息如下 : ${this.name} ${this.price}\n" }
+    def this(cName: String) { this(cName, 88.8) }
+    def this() { this("奥迪", 66.6)}
+  }
+  
+  object Car {
+    def apply(cName: String, cPrice: Double): Car = new Car(cName, cPrice)
+    def apply(cName: String): Car = new Car(cName)
+  }
+  ```
+
+#### 8.1.5、单例模式
+
+- 单例模式、代理模式、装饰者模式、观察者模式、工厂模式（简单工厂、工厂方法、抽象工厂）
+
+  > 架构是站在模式更高的层面，模式是处理程序的结构，架构是处理模块的结构
+  >
+  > 上面的模式，课后有时间去看看
+
+- 为解决线程的安全性（并发）问题，推荐使用饿汉式，更实用，一个对象占用不了多大内存
+
+- 饿汉式，提前就创建好单例对象
+
+  ```scala
+  class SingleTon private() {}
+  
+  object SingleTon {
+    private val s: SingleTon = new SingleTon // 直接放在内存，虽然不用确实浪费内存，但是大数据应用层面单例不会特别多，可能也就工厂需要下，所以也不是什么事儿
+    def getInstance = s
+  }
+  ```
+
+- 懒汉式，使用到单例对象时，才去创建
+
+  - 解决线程安全问题最好使用静态内部类，把初始化放在静态内部类，使用时再创建，而且没有线程安全问题
+
+  ```scala
+  // 将SingleTon的构造方法私有化
+  class SingleTon private() {}
+  
+  object SingleTon {
+    private var s: SingleTon = null
+  
+    def getInstance = {
+      if (s == null) s = new SingleTon
+      s
+    }
+  }
+  ```
+
+### 8.2、特质
+
+- 从面向对象来看，接口并不属于面向对象的范畴，因为接口确实不是类，而Scala是纯面向对象的语言，在Scala中，没有接口。Scala语言中，采用trait[特质，特征]来代替接口的概念，也就是说，多个类具有相同的特质（特征）时，就可以将这个特质（特征）独立出来，采用关键字trait声明。
+- 在Scala中trait可以理解成是（编译后有）Java==接口+抽象类==
+- 传统的oop语言，在A类实现I接口后，那A类的子类B，是可以使用到实现的接口I的方法的。但是从概念上讲，B类并没有实现I接口，只是因为==多态传递==的机制让人在使用的时候，感觉是实现了I接口。
+- 而Scala真正做到解耦，通过==动态混入==机制，能够让A使用trait I的方法（实现的或抽象的方法），同时不会对A的子类产生任何影响，==真正做到解耦==。而且动态混入也可以混入多个trait，迅速增强A的功能
+- 可以把==特质可以看作是对继承的一种补充==。Scala的继承是单继承，也就是一个类最多只能有一个父类，这种单继承的机制可保证类的纯洁性，比c++中的多继承机制简洁。但对子类功能的扩展有一定影响。所以我们认为: Scala引入trait特征：第一可以替代Java的接口，第二个也是对单继承机制的一种补充
+
+#### 8.2.1、trait的声明和使用
+
+- 声明
+
+  ```scala
+  trait 特质名 {
+      // 抽象方法
+      // 默认实现方法
+  }
+  ```
+
+  - 如果特质既有抽象方法，又有默认实现方法，则称该特质为富接口
+
+- 使用
+
+  ```scala
+  // 没有父类
+  class A extends 特质1 with 特质2 with 特质3...
+  // 有父类
+  class A extends 父类 with 特质1 with 特质2 with 特质3...
+  ```
+
+  - trait兼顾接口和抽象类的特点，所以说如果站在抽象类的角度，使用extends也不为过
+  - 如果有父类，注意一定要父类写在第一个位置（extends后面），其他特质用with连接
+
+- 在Scala中，==所有的Java接口都可以当做Scala特质使用==
+
+  ```scala
+  trait Logger {
+    def log(msg: String)
+  }
+  /* 
+   说明
+    1. class Console extends Logger with Cloneable with Serializable 
+    		中的Serializable是Scala的trait
+    2. scala的trait Serializable继承了java.io.Serializable接口
+       看源码 trait Serializable extends Any with java.io.Serializable 
+    3. 所以我们说所有的java接口都可以当做Scala特质使用，因为是间接继承的
+  */
+  class Console extends Logger with Cloneable with Serializable {
+    def log(msg: String) {
+      println(msg)
+    }
+  }
+  ```
+
+#### 8.2.2、类声明时混入特质
+
+- 快速入门案例：
+
+![1547341611565](images/1547341611565.png)
+
+- 要让C类和E类增加获取数据库连接的功能，有三种做法
+
+  - 让A类和D类增加功能，这样显然不好，会污染到B类和F类
+  - 直接把功能在写C类和E类，这样虽然不会影响到B类和F类，但是也存在两个问题
+    - 规范问题，C类和E类可能是两个不同程序员来写的，他们对方法的名称可能不尽相同，这样规范不容易控制，不利于规范性的开发
+    - 假如C类和E类还有子类，同样会污染它们的子类
+  - 写一个trait，让C类和E类动态混入该trait就行了，又增加功能，还不会影响到任何类
+
+- 传统方式：类声明时继承trait
+
+  ```scala
+  trait MyTrait {
+    // 抽象方法
+    def getConnect(user: String, pwd: String): Unit
+    // 实现方法
+    def test(n1: Int) = "hello"
+  }
+  
+  class A {}
+  
+  class B extends A {}
+  
+  class C extends A with MyTrait { // 这里先使用传统的方式, 一会再使用动态混入
+    override def getConnect(user: String, pwd: String): Unit = {
+      println("c连接mysql")
+    }
+  }
+  
+  class D {}
+  
+  class E extends D with MyTrait { // 这里先使用传统的方式, 一会再使用动态混入
+    override def getConnect(user: String, pwd: String): Unit = {
+      println("e连接oracle")
+    }
+  }
+  
+  class F extends D {}
+  ```
+
+#### 8.2.3、trait底层分析
+
+- MyTrait反编译后生成接口MyTrait.class和抽象类MyTrait$class.class
+
+```java
+// 接口中将特质中的所有方法都声明为抽象的
+public interface MyTrait {
+    void getConnect(final String p0, final String p1);
+    
+    String test(final int p0);
+}
+// 将特质中默认实现方法放入到抽象类
+public abstract class MyTrait$class {
+    public static String test(final MyTrait $this, final int n1) {
+        return "hello";
+    }
+    
+    public static void $init$(final MyTrait $this) { }
+}
+
+// C在底层只实现接口MyTrait，当C要调用MyTrait的默认实现方法时，就通过抽象类MyTrait$class调用
+public class C extends A implements MyTrait {
+    // 看上去c实现了test方法，其实做了一个语法糖，调用MyTrait$class的test()
+    @Override
+    public String test(final int n1) {
+        return MyTrait$class.test(this, n1);
+    }
+    // 抽象方法，就按照程序员自己写的实现
+    @Override
+    public void getConnect(final String user, final String pwd) {
+        Predef$.MODULE$.println((Object)"c连接mysql");
+    }
+    
+    public C() {
+        MyTrait$class.$init$(this);
+    }
+}
+```
+
+- trait可以同时拥有抽象方法和默认实现方法
+
+  - 如果仅有抽象方法，在底层仅会生成一个接口 trait.class
+  - 如果又有抽象方法，又有默认实现方法，在底层会生成两个.class
+    - 一个接口trait.class，一个抽象类trait$class.class
+
+- **将trait的所有方法都声明为抽象的，放入到接口中**，即使是默认实现方法也声明为抽象的，因为是接口
+
+- **将trait的默认实现方法放入到抽象类中**
+
+  - 扩展：【MyIdea】属性在底层没有声明，都是声明为对应的抽象方法xxx()和xxx_$eq()
+    - 不论是抽象属性还是普通属性，都在接口中声明为抽象方法：abstract xxx()、abstract xxx_$eq()
+    - 如果是普通属性，则在抽象类中初始化
+
+- 子类继承trait，在底层仅仅实现接口trait.class，并实现trait所有的方法。
+
+  - 抽象方法：自己实现
+  - 默认实现方法：语法糖，通过调用抽象类trait$class.class对应的方法来实现
+
+- 补充说明：
+
+  - 和Java中的接口不太一样的是特质中的方法并不一定是抽象的，也可以有非抽象方法即实现了的方法。
+    实现了的方法的术语: 默认实现。（在jdk1.8中接口也可以有默认实现，就是scala的trait的带来的特性）
+
+  - trait也可以继承trait，也可以重写继承的trait方法
+
+    ```scala
+    trait Operate {
+      def insert( id : Int ): Unit = {
+        println("保存数据="+id)
+      }
+    }
+    
+    trait DB extends Operate {
+      // trait DB insert 重写了  Operate  insert
+      // 这时 override 不能去掉
+      override  def insert( id : Int ): Unit = {
+        println("向数据库中")
+        super.insert(id) // 这里的 super.insert调用的是Operate的
+      }
+    }
+    ```
+
+#### 8.2.4、创建对象时动态混入特质
+
+- 除了可以在类声明时继承特质以外，还可以在==构建对象时混入特质==，扩展目标类的功能
+
+- 此种方式也可以应用于对抽象类功能进行扩展（如果有抽象方法，也必须实现）
+
+- 动态混入[mixed in]是Scala特有的方式（Java没有动态混入），可在不修改类声明/定义的情况下，扩展类的功能，非常的灵活，耦合性低（真正做到解耦） 
+
+  > 开发中追求解耦，你的代码一旦出错就是你的问题。不会出现 韩 -> 张三 -> 李四 -> 韩
+
+- 动态混入可以在不影响原有的继承关系的基础上，给指定的类扩展功能
+
+  - 传统的oop语言，在A类实现I接口后，那A类的子类B，是可以使用到实现的接口I的方法的。但是从概念上讲，B类并没有实现I接口，只是因为多态传递的机制让人在使用的时候，感觉是实现了I接口。动态混入就没有这样的问题，耦合性低。
+
+- **动态混入的本质是创建一个匿名子类**
+
+  - 在创建对象时动态混入特质，对该匿名子类对象扩展功能，就不会影响到其他类
+
+  ```scala
+  object MixedInDemo {
+    def main(args: Array[String]): Unit = {
+       // 创建对象时，混入特质
+      val oracle = new Oracle with Operate {
+        // 实现Operate的抽象方法
+        override def update(id: Int): Unit = {}
+      }
+      /*
+        底层是创建一个匿名子类，对该匿名子类对象扩展功能
+        Oracle oracle = new Oracle() { 
+          public void insert(int id) { Operate.class.insert(this, id); }
+          public void update(int id) { }
+        };
+       */
+  
+      oracle.insert(1) // ((Operate)oracle).insert(1);
+      
+      // 动态混入也可以应用于对抽象类功能进行扩展
+      val mysql = new Mysql with Operate {
+        // 实现自己的抽象方法
+        override def select(): Unit = {}
+        // 实现Operate的抽象方法
+        override def update(id: Int): Unit = {}
+      }
+      
+      /*
+          Mysql mysql = new Mysql() { 
+            public void insert(int id) { Operate.class.insert(this, id); } 
+            public void update(int id) { } 
+            public void select() { }
+          };
+       */
+    }
+  }
+  
+  trait Operate {
+    def insert(id: Int) = { println(s"插入数据 = $id")}
+    def update(id: Int)
+  }
+  
+  class Oracle {}
+  
+  abstract class Mysql {
+    def select()
+  }
+  ```
+
+- 在Scala中创建对象共有几种方式
+  - new、apply、匿名子类、动态混入
 - 一句话解释什么时候override可以省略：实现可以省略，重写不可省略
-- 解耦，一旦出错就是你的问题。不会出现 韩 -> 张三 -> 李四 -> 韩
+
+#### 8.2.5、叠加特质
+
+- 构建对象的同时如果混入多个特质，称之为叠加特质
+
+  - 匿名子类**对象构建顺序 为 特质声明顺序**（动态混入顺序），从左到右
+
+    - 不要把trait完全当成Java里面的接口，==trait本质也有抽象类在里面，仍然要延续继承的关系==，即构建时也是进入trait的主构造器，如果有父trait，就进入父trait的构造器完成父trait的构建。
+
+      - 注意：特质也是有构造器的！
+
+    - 因为==构建的是同一个（匿名子类的）对象==，所以如果发现某个父trait已经被构建了，则不会重复构建
+
+      ```scala
+      // 构建不同对象
+      object TestDemo extends App{
+          val b = new B // A...	B...
+          val c = new C // A...	C...
+      }
+      class A { print("A...\t") }
+      class B extends A { print("B...\t") }
+      class C extends A { print("C...\t") }
+      ```
+
+  - 匿名子类对象的**方法执行顺序，会首先从后面的特质的方法开始执行**，即从右到左
+
+    - 因为匿名子类的对象构建顺序为特质声明顺序（动态混入顺序），所以
+      **super默认表示的是动态父特质（前一个特质）**
+      - 说明：动态混入创建的对象是动态的对象，那么它的继承关系，就不一定是静态的关系，而是一个动态的，即前一个特质（如果有）是后一个特质的动态父特质。
+    - Scala在叠加特质的时候，会首先从后面的特质开始执行，特质中如果调用super，并不是表示调用静态父特质（继承关系）的方法，而是向前面（左边）继续查找特质，如果找不到（方法找不到 或者 前一个不是特质，是类），才会去静态父特质查找
+    - 总结：方法执行顺序，从右到左；如果有super，先找动态父特质，找不到再找静态父特质
+    - 如果想要==指定调用静态父特质的方法==，可以指定：==super[直接父特质]==.xxx(…)
+      - 其中的泛型必须是直接父特质，注意是直接，不是间接，不允许跳过继承关系，所以间接父特质会报错
+
+- 案例：
+
+  ```scala
+  object HelloScala {
+    def main(args: Array[String]): Unit = {
+      val mysql1 = new MySQL with DB with File // Operate...Data...DB...File...
+      mysql1.insert(888) // 向文件...向数据库...插入数据 = 888
+      /* 
+      分析过程：
+      	先找File的insert() --> 发现File有super.insert(id) --> File的动态父特质是DB --> 
+  		DB有insert() --> 发现DB有super.insert(id) --> DB没有动态父特质，找静态父特质 -->
+  		Data的inset()
+      */
+        
+      val mysql2 = new MySQL with File with DB // Operate...Data...File...DB...
+      mysql2.insert(888) // 向数据库...向文件...插入数据 = 888
+    }
+  }
+  
+  trait Operate {
+    println("Operate...")
+  
+    def insert(id: Int)
+  }
+  
+  trait Data extends Operate {
+    println("Data...")
+  
+    override def insert(id: Int): Unit = {
+      println("插入数据 = " + id)
+    }
+  }
+  
+  trait DB extends Data {
+    println("DB...")
+  
+    override def insert(id: Int): Unit = {
+      print("向数据库...")
+      super.insert(id)
+    }
+  }
+  
+  trait File extends Data {
+    println("File...")
+  
+    override def insert(id: Int): Unit = {
+      print("向文件...")
+      super.insert(id)
+    }
+  }
+  
+  class MySQL {}
+  ```
+
+#### 8.2.6、重写抽象方法的特例
+
+- 重新抽象方法的特例：特质在默认实现方法中又调用了super.xxx()（静态父特质的xxx()是抽象方法）
+
+```scala
+trait Operate {
+  def insert(id : Int)
+}
+trait File extends Operate {
+    override def insert( id : Int ): Unit = {
+    println("将数据保存到文件中..")
+    super.insert(id) 
+  }
+}
+/* 运行报错，super.insert(id)有问题，因为Operate特质中的insert是抽象方法，这样调用会报：
+	method insert in trait Operate is accessed from super. It may not be abstract unless it is overridden by a member declared `abstract' and `override' super.insert(id)
+*/
+```
+
+- 调用父特质的抽象方法，那么在实际使用时，没有方法的具体实现，无法编译通过，即在实现方法里又调用了抽象方法，就又变成抽象方法了，所以为了避免这种情况的发生，可重写抽象方法，即加入abstract
+
+- ==abstract override==重写抽象方法，==必须考虑动态混入的顺序问题和完整性问题==
+
+  - 理解abstract override：当我们给某个方法增加了abstract override 后，就是明确的告诉编译器，该方法确实是重写了静态父特质的抽象方法，但是重写后，该方法仍然是一个抽象方法（因为没有完全的实现，需要其它特质继续实现 --> **通过动态混入顺序让动态父特质"实现"该重写抽象方法**）
+  - 所以重写抽象方法的目的是为了明确super关键字的指向问题，即避免该重新抽象方法的super指向静态父特质
+
+- 案例：
+
+  ```scala
+  object HelloScala {
+    def main(args: Array[String]): Unit = {
+      val mysql = new MySQL with DB with File
+      mysql.insert
+        
+      // 不是说你没调用就不报错，运行过程中，编译器仍然要确定重新抽象方法中的super在哪里，
+      // 但是发现super找的还是静态父特质，所以仍然要报错。
+      // val mysql2 = new MySQL with File with DB
+      // mysql2.insert
+        
+      // val mysql3 = new MySQL with File File的父特质还是Operate，抽象方法没有实现，报错
+      // mysql3.insert
+    }
+  }
+  
+  trait Operate {
+    def insert()
+  }
+  trait File extends Operate {
+    abstract override def insert(): Unit = {
+      println("将数据保存到文件中..")
+      // 当重写抽象方法后,这个insert指向哪个特质的insert和混入的顺序有关了.
+      // 当var mysql = new MySQL with DB with File 时，
+      // 调用 mysql.insert , 这个super.insert()的就指向DB的insert了，即由DB实现了该抽象方法
+      super.insert()
+    }
+  }
+  trait DB extends Operate {
+    def insert(): Unit = {
+      println("将数据保存到数据库中..")
+    }
+  }
+  
+  class MySQL {}
+  ```
+
+#### 8.2.7、特质中的字段
+
+- 特质中可以定义具体字段（普通属性），如果初始化了就是具体字段，如果不初始化就是抽象字段。
+
+- ==混入该特质的类就具有了该字段，字段不是继承，而是直接加入类==，成为自己的字段。
+
+  ```scala
+  object TraitPropertiesDemo {
+    def main(args: Array[String]): Unit = {
+      val mySQL = new MySQL with DB
+      /*
+          MySQL mySQL = new MySQL() {
+              private String opertype; // 匿名子类中直接加入该字段，不是继承
+              public String opertype() { return this.opertype; } 
+              public void opertype_$eq(String x$1) { this.opertype = x$1; } 
+              public void insert() { DB.class.insert(this); }  
+          } ;
+      */
+    }
+  }
+  trait Operate {
+    var opertype : String
+    def insert()
+  }
+  trait DB extends  Operate {
+    var opertype : String = "insert"
+    def insert(): Unit = {}
+  }
+  class MySQL {}
+  ```
+
+- 特质中抽象字段在具体的子类中必须被重写。
+
+#### 8.2.8、当有继承类又有叠加特质的构建顺序
+
+- **声明类的同时混入特质**：（父类构造器 --> 混入特质）--> 本类主构造器
+
+  - 实际是构建类对象，在混入特质时，该对象还没有创建，继承和混入的地位是一样的（是一个整体）
+  - 声明类的同时混入特质，作为一个整体，所以此方式会影响子类
+
+- **在构建对象时动态混入特质**：（父类构造器 --> 本类主构造器） --> 混入特质
+
+  - 实际是先构造匿名子类对象（对象已经创建了），再一点一点混入特质
+
+- 案例：
+
+  ```scala
+  object HelloScala {
+    def main(args: Array[String]): Unit = {
+      val ff1 = new FF() // E...A...B....C....D....F....
+      println()
+      val ff2 = new KK() with CC with DD // E...K....A...B....C....D....
+    }
+  }
+  
+  trait AA { print("A...") }
+  trait BB extends  AA { print("B....") }
+  trait CC extends  BB { print("C....") }
+  trait DD extends  BB { print("D....") }
+  class EE { print("E...") }
+  class FF extends EE with CC with DD { print("F....") }
+  class KK extends EE { print("K....") }
+  ```
+
+#### 8.2.9、扩展类的特质
+
+- ==特质可以继承类==，以用来拓展该特质的一些功能
+
+  - 到这明显地感觉，特质有点像类了（继承类），所以说Scala一切皆为对象
+
+  ```scala
+  // LoggedException继承了Exception，所以特质LoggedException就可以使用Exception的方法
+  trait LoggedException extends Exception{
+    def log(): Unit ={
+      println(getMessage()) // 方法来自于Exception类
+    }
+  }
+  ```
+
+- 所有混入该特质的类，会自动成为那个特质所继承的超类的子类
+
+  ```scala
+  // 因为UnhappyException继承了（混入）特质LoggedException，而LoggedException又继承了Exception
+  // 所以UnhappyException就是Exception的子类
+  class UnhappyException extends LoggedException{
+      // 证明：已经是Exception的子类了，所以可以重写方法
+      override def getMessage = "错误消息！"
+  }
+  ```
+
+- 如果混入该特质的类已经继承了另一个类(A)，则要求A类是特质超类的子类，否则就会出现多继承现象，发生错误。
+
+  ```scala
+  // ok IndexOutOfBoundsException是Exception的子类
+  class UnhappyException2 extends IndexOutOfBoundsException with LoggedException
+  
+  class CCC // CCC extends Exception就正确
+  class UnhappyException3 extends CCC with LoggedException // error，因为CCC不是Exception的子类
+  ```
+
+  
+
+- 
+- java的内部类只和类型相关	InnerClass
+- scala的内部类和外部类对象是关联的 outer1.InnerClass
+  - 创建内部类  new outer1.InnerClass
+- 外部类名.this 可以理解为外部类的一个实例，java可以理解为外部类.class
+- 最多就是在单例模式使用下嵌套类，能看懂语法就行
+
+## 9、隐式转换和隐式参数
+
+- 高精度->低精度 每次都toXxx很麻烦，引出隐式转换的需求
+
+### 9.1、隐式转换
+
+- 隐式转换函数是以==implicit==关键字声明的带有==单个参数==的函数。这种函数将会==自动应用==，将值从一种类型转换为另一种类型（由程序员自己来决定从什么类型转换为什么类型）
+- 如果==在Idea看到下划实线，表示使用了隐式转换==
+- 当发现程序有误时，Scala编译器会尝试在隐式函数列表中查询可以进行转换的函数
+  - 转换的本质是编译器在生成.class文件时，就帮助我们做了转换
+  - 底层是 3.5 => f1(3.5)
+- 隐式转换函数的函数名可以是任意的，隐式转换与函数名称无关，只与函数签名：函数参数类型和返回值类型有关。
+  - 不是根据隐式函数名来匹配，是根据形参类型和返回值类型来匹配
+- 隐式函数可以有多个(即：隐式函数列表)，但是需要保证在当前环境下（一个作用域），只有一个隐式函数能被识别
+  - 要考虑隐式转换的作用域，在同一个作用域内，隐式转换时，只能有一个隐式函数被匹配
+
+### 9.2、隐式转换丰富类库功能
+
+- 如果需要为一个类增加一个方法，可以通过隐式转换来实现。（动态增加功能）比如想为MySQL类增加一个delete方法
+- 发现你这个类没有这个方法，编译器就会去找隐式转换，看能否把你这个类转换为拥有这个方法的类
+
+### 9.3、隐式值
+
+- 隐式值也叫隐式变量，将某个形参变量标记为implicit，所以编译器会在方法省略隐式参数的情况下去搜索作用域内的隐式值作为缺省参数
+- 总结：==查找隐式，没有就近原则，所以不能匹配多个==
+- 优先级：实参 > 隐式值 > 默认值，三者都无就报错
+
+### 9.4、隐式类
+
+- 在scala2.10后提供了隐式类，可以使用implicit声明类，隐式类的非常强大，同样可以扩展类的功能，比前面使用隐式转换丰富类库功能更加的方便，在集合中隐式类会发挥重要的作用。
+- 其所带的构造参数有且只能有一个
+- 隐式类必须被定义在 类 或 伴生对象 或 包对象 里，即隐式类不能是顶级类top-level objects。
+  - 顶级类的意思是可以独立存在，也就是说隐式类必须是在别的类里，不能独立
+  - 隐式类的名称取决于包它的类，包它的类$隐式类$2
+- 隐式类不能是case class（case class在后续介绍 样例类）
+- 作用域内不能有与之相同名称的标识符
+
+### 9.5、隐式转换的时机
+
+- 当方法中的参数的类型与目标类型不一致时
+- 当对象调用所在类中不存在的方法或成员时，编译器会自动将对象进行隐式转换（根据类型）
+- 【MyIdea】接收错误，返回正确
+
+### 9.6、隐式解析机制
+
+- 即编译器是如何查找到缺失信息的，解析具有以下两种规则：
+  - 首先会在当前代码作用域下查找隐式实体（隐式方法、隐式类、隐式对象）。(一般是这种情况)
+  - 如果第一条规则查找隐式实体失败，会继续在隐式参数的类型的作用域里查找。类型的作用域是指与该类型相关联的全部伴生模块，一个隐式实体的类型T它的查找范围如下(第二种情况范围广且复杂在使用时，应当尽量避免出现)：
+    - 如果T被定义为T with A with B with C,那么A,B,C都是T的部分，在T的隐式解析过程中，它们的伴生对象都会被搜索（知道这个就行了）
+    - 如果T是参数化类型，那么类型参数和与类型参数相关联的部分都算作T的部分，比如List[String]的隐式搜索会搜索List的伴生对象和String的伴生对象
+    - 如果T是一个单例类型p.T，即T是属于某个p对象内，那么这个p对象也会被搜索
+    - 如果T是个类型注入S#T，那么S和T都会被搜索
+
+### 9.7、隐式转换的前提
+
+- 在进行隐式转换时，需要遵守两个基本的前提
+  - 不能存在二义性
+  - 隐式操作不能嵌套使用（否则会递归，死龟）
+
+## 10、集合（CRUD）
+
+- 集合这里不讲底层
+- 不可变集合可以安全的并发访问
+- Scala同时支持不可变集合和可变集合，两个主要的包：
+  - 不可变集合：scala.collection.immutable
+  - 可变集合：scala.collection.mutable
+- Scala默认采用不可变集合，对于几乎所有的集合类，Scala都同时提供了可变[mutable]和不可变[immutable]的版本，List就没有可变版本
+- Scala的集合有三大类：序列Seq、集Set、映射Map，所有的集合都扩展自Iterable特质，在Scala中集合有可变mutable和不可变immutable两种类型。 
+  - 不可变集合：Scala不可变集合，就是这个集合本身不能动态变化。（类似java的数组，是不可以动态增长的）
+  - 可变集合：可变集合，就是这个集合本身可以动态变化的。（比如:ArrayList , 是可以动态增长的）
+    - Java底层的集合每增加一个元素，地址都是改变的！
+
+### 10.1、不可变集合继承层次一览图
+
+```mermaid
+graph TD
+a(Traversable)-->b(Iterable)
+b-->c1(Set)
+b-->c2(Seq)
+b-->c3(Map)
+c1-->c11(HashSet)
+c1-->c12(SortedSet)
+c12-->c121(TreeSet)
+c1-->c13(BitSet)
+c1-->c14(ListSet)
+c2-->c21(IndexedSqp)
+c21-->c211(Vector)
+c21-->c212(NumericRange)
+c21-->c213(Array)
+c21-->c214(String)
+c21-->c215(Range)
+c2-->c22(LinearSeq)
+c22-->c221(List)
+c22-->c222(Stream)
+c22-->c223(Queue)
+c22-->c224(Stack)
+c3-->c31(HashMap)
+c3-->c32(SortedMap)
+c32-->c321(TreeMap)
+c3-->c33(ListMap)
+```
+
+- Set、Map是Java中也有的集合
+- Seq是Java没有的，我们发现List归属到Seq了，因此这里的List就和java不是同一个概念了
+- 我们前面的for循环有一个1 to 3，就是IndexedSeq下的Range
+- String也是属于IndexeSeq
+- 我们发现经典的数据结构比如Queue和Stack被归属到LinearSeq
+- 大家注意Scala中的Map体系有一个SortedMap，说明Scala的Map可以支持排序，而Java的map默认不支持排序的
+- IndexSeq和LinearSeq的区别
+  - IndexSeq是通过索引来查找和定位，因此速度快，比如String就是一个索引集合，通过索引即可定位 
+  - LineaSeq是线型的，即有头尾的概念，这种数据结构一般是通过遍历来查找，它的价值在于应用到一些具体的应用场景（电商网站，大数据推荐系统：最近浏览的10个商品）
+
+### 10.2、可变集合继承层次一览图
+
+![1547187682698](images/1547187682698.png)
+
+### 10.3、数组
+
+#### 10.3.1、定长数组
+
+- 定义定长数组：
+
+  ```scala
+  // 方式一：val arr = new Array[T](length)
+  val arr1 = new Array[Int](3)
+  arr1(0) = 1 // 赋值
+  for (i <- arr1) println(i)
+  // 方式二：val arr = Array(xx, yy, zz, ...)
+  val arr2 = Array(1, 3, "xxx")
+  ```
+
+#### 10.3.2、变长数组
+
+- 定义变长数组：
+
+  ```
+  
+  ```
+
+- ArrayBuffer是变长数组，类似java的ArrayList
+- val arr2 = ArrayBuffer[Int]() 也是使用的apply方法构建对象
+- def append(elems: A*) { appendAll(elems) } 接收的是可变参数
+- 每append一次，arr在底层会重新分配空间，进行扩容，arr2的内存地址会发生变化，也就成为新的ArrayBuffer
+
+#### 10.3.3、多维数组
+
+#### 10.3.4、数组-Scala数组与Java的List的互转
+
+### 10.4、元祖
+
+- 元组也是可以理解为一个容器，可以存放各种相同或不同类型的数据。说的简单点，就是将多个无关的数据封装为一个整体，称为元组，最大的特点灵活，对数据没有过多的约束。 //需求-> 高效率 
+- 注意：元组中最大只能有22个元素
+- 
+
+### 10.5、List
+
+- 因为在package object scala中定义了List，所以可以直接使用List、Nil，不用导包
+- 静态导入？ 放在包对象中的内容不用指定类名，可以直接使用
+- 虽然val num = 1 不能 num += 1，但是可以val num2 = num + 1
+  - List追加 冒号最近的是List
+
+### 10.6、ListBuffer
+
+### 10.7、队列Queue
+
+- ++= 打散集合，把集合的每个元素加进去
+
+### 10.8、映射Map
+
+### 10.9、集Set
+
+- 用的较少
+
+
+
+## 11、集合（应用）
+
+- 不管什么集合，都有map映射操作
 - 
 
 
